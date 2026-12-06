@@ -2,7 +2,7 @@
 
 Un bot che ti manda su **Telegram** meteo e notizie, senza server e senza costi. Gira interamente su **GitHub Actions**.
 
-## Cosa fa?
+## Cosa fa
 
 Ricevi tre tipi di messaggio:
 
@@ -22,6 +22,22 @@ Funzioni in più:
 - **Nuovi tentativi:** se una fonte non risponde, il bot riprova prima di segnalarla come non disponibile.
 - **Avviso di errore:** se qualcosa si rompe, ti arriva un messaggio su Telegram con il link all'esecuzione fallita.
 - **Traduzione in italiano** dei titoli di Hacker News, opzionale (serve una chiave gratuita di DeepL).
+
+## Esempi
+
+I messaggi che ricevi su Telegram (con dati di esempio).
+
+**Digest del mattino**
+
+<img src="docs/messaggio-mattina.png" alt="Esempio del digest del mattino su Telegram" width="420">
+
+**Riepilogo della settimana**
+
+<img src="docs/riepilogo-settimanale.png" alt="Esempio del riepilogo settimanale su Telegram" width="420">
+
+**Avviso di errore**
+
+<img src="docs/avviso-errore.png" alt="Esempio dell'avviso di errore su Telegram" width="420">
 
 ## Come funziona
 
@@ -49,6 +65,7 @@ GitHub Actions (mattina, sera, domenica)
 | `.github/dependabot.yml` | Ti avvisa quando le azioni usate nel workflow hanno un aggiornamento. |
 | `seen.json` | Elenco delle notizie già inviate. Viene creato e aggiornato in automatico. |
 | `LICENSE` | Licenza MIT. |
+| `docs/` | Immagini d'esempio usate in questo README. |
 
 ## Installazione
 
@@ -85,7 +102,7 @@ In **Settings → Actions → General → Workflow permissions** scegli **Read a
 
 ### 5. Carica i file
 
-Metti `digest.py`, `LICENSE` e `README.md` nella radice del repository, `digest.yml` in `.github/workflows/` e `dependabot.yml` in `.github/`.
+Metti `digest.py`, `LICENSE` e `README.md` nella radice del repository, `digest.yml` in `.github/workflows/`, `dependabot.yml` in `.github/` e le tre immagini nella cartella `docs/`.
 
 ### 6. Provalo
 
@@ -122,6 +139,22 @@ Per spostare un invio, per esempio il mattino alle 7:00, modifica i due `cron` (
 - **Fonti esterne.** Se una fonte non risponde, il digest parte comunque e in fondo trovi l'avviso "Non disponibile".
 - **Prove manuali.** Le esecuzioni lanciate a mano segnano le notizie come già inviate (tranne il riepilogo settimanale), quindi il messaggio successivo potrebbe essere più corto.
 - **Traduzione.** Il piano gratuito di DeepL ha un limite mensile di caratteri: se lo supera, i titoli restano in inglese.
+
+## Esempi
+
+I messaggi che ricevi su Telegram (con dati di esempio).
+
+**Digest del mattino**
+
+<img src="docs/messaggio-mattina.png" alt="Esempio del digest del mattino su Telegram" width="420">
+
+**Riepilogo della settimana**
+
+<img src="docs/riepilogo-settimanale.png" alt="Esempio del riepilogo settimanale su Telegram" width="420">
+
+**Avviso di errore**
+
+<img src="docs/avviso-errore.png" alt="Esempio dell'avviso di errore su Telegram" width="420">
 
 ## Risoluzione dei problemi
 
