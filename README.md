@@ -2,7 +2,7 @@
 
 Un bot che ogni mattina ti manda su **Telegram** un riepilogo con meteo e notizie, senza server e senza costi. Gira interamente su **GitHub Actions**.
 
-## Cosa fa
+## Cosa fa?
 
 Ogni giorno alle 8:00 (ora italiana) ricevi un messaggio con:
 
@@ -17,7 +17,7 @@ Funzioni in più:
 - **Avviso di errore:** se qualcosa non funziona, ti arriva un messaggio su Telegram con il link all'esecuzione fallita.
 - **Orario fisso:** l'invio avviene alle 8:00 italiane tutto l'anno, anche con il cambio tra ora legale e ora solare.
 
-## Come funziona
+## Come funziona?
 
 ```
 GitHub Actions (ogni giorno)
