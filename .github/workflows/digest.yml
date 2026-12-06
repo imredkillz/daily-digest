@@ -1,20 +1,38 @@
 name: Daily digest
 on:
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "0 6 * * *"   # 8:00 in Italia con l'ora legale (estate)
+    - cron: "0 7 * * *"   # 8:00 in Italia con l'ora solare (inverno)
   workflow_dispatch:
 jobs:
   send:
     runs-on: ubuntu-latest
     steps:
+      - name: Controlla l'orario italiano
+        id: ora
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Rome date +%H)" != "08" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.ora.outputs.run == 'true'
       - uses: actions/setup-python@v5
+        if: steps.ora.outputs.run == 'true'
         with:
           python-version: "3.12"
       - run: pip install requests
+        if: steps.ora.outputs.run == 'true'
       - run: python digest.py > digest.md
-      - run: |
-          curl -s -G "https://api.callmebot.com/whatsapp.php" \
-            --data-urlencode "phone=${{ secrets.CALLMEBOT_PHONE }}" \
-            --data-urlencode "text=$(cat digest.md)" \
-            --data-urlencode "apikey=${{ secrets.CALLMEBOT_KEY }}"
+        if: steps.ora.outputs.run == 'true'
+      - name: Invia su Telegram
+        if: steps.ora.outputs.run == 'true'
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -sS --fail-with-body -X POST \
+            "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=$(cat digest.md)"
