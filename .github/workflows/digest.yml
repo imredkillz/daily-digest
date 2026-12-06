@@ -1,22 +1,51 @@
 name: Daily digest
 on:
   schedule:
-    - cron: "0 6 * * *"   # 8:00 in Italia con l'ora legale (estate)
-    - cron: "0 7 * * *"   # 8:00 in Italia con l'ora solare (inverno)
+    - cron: "0 6 * * *"    # 8:00 in Italia, ora legale (estate)
+    - cron: "0 7 * * *"    # 8:00 in Italia, ora solare (inverno)
+    - cron: "0 18 * * *"   # 20:00 in Italia, ora legale
+    - cron: "0 19 * * *"   # 20:00 in Italia, ora solare
+    - cron: "0 8 * * 0"    # domenica 10:00 in Italia, ora legale
+    - cron: "0 9 * * 0"    # domenica 10:00 in Italia, ora solare
   workflow_dispatch:
+    inputs:
+      modo:
+        description: "Tipo di digest da inviare ora"
+        type: choice
+        options:
+          - mattina
+          - sera
+          - settimanale
+        default: mattina
 permissions:
   contents: write
 jobs:
   send:
     runs-on: ubuntu-latest
     steps:
-      - name: Controlla l'orario italiano
+      - name: Decidi se e quale digest inviare
         id: ora
+        env:
+          EVENTO: ${{ github.event_name }}
+          MODO_MANUALE: ${{ inputs.modo }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Rome date +%H)" != "08" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          else
+          ora=$(TZ=Europe/Rome date +%H)
+          giorno=$(TZ=Europe/Rome date +%u)
+          modo=""
+          if [ "$EVENTO" != "schedule" ]; then
+            modo="${MODO_MANUALE:-mattina}"
+          elif [ "$ora" = "08" ]; then
+            modo="mattina"
+          elif [ "$ora" = "20" ]; then
+            modo="sera"
+          elif [ "$ora" = "10" ] && [ "$giorno" = "7" ]; then
+            modo="settimanale"
+          fi
+          if [ -n "$modo" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "modo=$modo" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v4
         if: steps.ora.outputs.run == 'true'
@@ -26,20 +55,14 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
         if: steps.ora.outputs.run == 'true'
-      - run: python digest.py > digest.md
-        if: steps.ora.outputs.run == 'true'
-      - name: Invia su Telegram
+      - name: Prepara e invia il digest
         if: steps.ora.outputs.run == 'true'
         env:
+          DIGEST_MODE: ${{ steps.ora.outputs.modo }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          curl -sS --fail-with-body -X POST \
-            "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "parse_mode=HTML" \
-            --data-urlencode 'link_preview_options={"is_disabled":true}' \
-            --data-urlencode "text=$(cat digest.md)"
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+        run: python digest.py
       - name: Salva le notizie già inviate
         if: steps.ora.outputs.run == 'true'
         run: |
@@ -56,4 +79,4 @@ jobs:
           curl -sS -X POST \
             "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=⚠️ Il digest di oggi non è stato inviato. Dettagli: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            --data-urlencode "text=⚠️ Il digest non è stato inviato. Dettagli: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
