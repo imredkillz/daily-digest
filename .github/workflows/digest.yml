@@ -47,7 +47,7 @@ jobs:
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.ora.outputs.run == 'true'
       - uses: actions/setup-python@v5
         if: steps.ora.outputs.run == 'true'
