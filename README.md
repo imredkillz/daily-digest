@@ -8,7 +8,7 @@ Ricevi tre tipi di messaggio:
 
 | Messaggio | Quando | Contenuto |
 |-----------|--------|-----------|
-| **Digest del mattino** | ogni giorno alle 8:00 | meteo, nuove versioni dei progetti GitHub che segui, notizie di Hacker News e dei feed RSS |
+| **Digest del mattino** | ogni giorno alle 8:00 | meteo, notizie sull'AI, notizie di Hacker News e dei feed RSS, più le nuove versioni dei progetti GitHub che scegli di seguire |
 | **Aggiornamento serale** | ogni giorno alle 20:00 | solo le notizie nuove dal mattino; se non c'è niente, non arriva nulla |
 | **Riepilogo della settimana** | domenica alle 10:00 | le notizie di Hacker News più commentate degli ultimi 7 giorni |
 
@@ -29,15 +29,51 @@ I messaggi che ricevi su Telegram (con dati di esempio).
 
 **Digest del mattino**
 
-<img src="docs/messaggio-mattina.png" alt="Esempio del digest del mattino su Telegram" width="420">
+> **Digest del 07/12/2026**
+>
+> Milano: nuvoloso, 4°–10°, probabilità di pioggia 20%
+>
+> **AI**
+> 1. [Titolo di esempio su un nuovo modello](https://huggingface.co/blog)
+> Hugging Face
+>
+> 2. [Titolo di esempio su una ricerca](https://deepmind.google/blog)
+> Google DeepMind
+>
+> 3. [Titolo di esempio su un prodotto](https://www.theverge.com)
+> The Verge
+>
+> **Hacker News**
+> 1. [Mostra HN: un piccolo editor di testo scritto in Rust](https://news.ycombinator.com)
+> 412 punti · [186 commenti](https://news.ycombinator.com)
+>
+> 2. [Come funziona davvero un database a colonne](https://news.ycombinator.com)
+> 298 punti · [74 commenti](https://news.ycombinator.com)
+>
+> 3. [Dieci anni di manutenzione di un progetto open source](https://news.ycombinator.com)
+> 187 punti · [1 commento](https://news.ycombinator.com)
+>
+> **ANSA**
+> 1. [Titolo di esempio dal feed ANSA](https://www.ansa.it)
+> 2. [Un altro titolo di esempio](https://www.ansa.it)
 
 **Riepilogo della settimana**
 
-<img src="docs/riepilogo-settimanale.png" alt="Esempio del riepilogo settimanale su Telegram" width="420">
+> **Riepilogo della settimana (13/12/2026)**
+>
+> **Più commentate della settimana**
+> 1. [Perché i programmatori amano (e odiano) i fogli di calcolo](https://news.ycombinator.com)
+> 903 punti · [612 commenti](https://news.ycombinator.com)
+>
+> 2. [Mostra HN: ho costruito un sistema operativo in un weekend](https://news.ycombinator.com)
+> 745 punti · [398 commenti](https://news.ycombinator.com)
+>
+> 3. [Guida completa alle espressioni regolari](https://news.ycombinator.com)
+> 560 punti · [241 commenti](https://news.ycombinator.com)
 
 **Avviso di errore**
 
-<img src="docs/avviso-errore.png" alt="Esempio dell'avviso di errore su Telegram" width="420">
+> ⚠️ Il digest non è stato inviato. Dettagli: https://github.com/utente/daily-digest/actions/runs/1234567890
 
 ## Come funziona
 
@@ -65,7 +101,6 @@ GitHub Actions (mattina, sera, domenica)
 | `.github/dependabot.yml` | Ti avvisa quando le azioni usate nel workflow hanno un aggiornamento. |
 | `seen.json` | Elenco delle notizie già inviate. Viene creato e aggiornato in automatico. |
 | `LICENSE` | Licenza MIT. |
-| `docs/` | Immagini d'esempio usate in questo README. |
 
 ## Installazione
 
@@ -102,7 +137,7 @@ In **Settings → Actions → General → Workflow permissions** scegli **Read a
 
 ### 5. Carica i file
 
-Metti `digest.py`, `LICENSE` e `README.md` nella radice del repository, `digest.yml` in `.github/workflows/`, `dependabot.yml` in `.github/` e le tre immagini nella cartella `docs/`.
+Metti `digest.py`, `LICENSE` e `README.md` nella radice del repository, `digest.yml` in `.github/workflows/` e `dependabot.yml` in `.github/`.
 
 ### 6. Provalo
 
@@ -120,7 +155,9 @@ Tutte le impostazioni sono all'inizio di `digest.py`.
 | `CITTA`, `LAT`, `LON` | Città e coordinate per il meteo | `"Roma"`, `41.9028`, `12.4964` |
 | `RSS_FEEDS` | Feed RSS o Atom, come coppie (nome, indirizzo). Vanno bene anche canali YouTube e subreddit | `("Nome", "https://sito.it/feed")` |
 | `NUM_RSS`, `NUM_RSS_SERA` | Notizie per ogni feed al mattino e alla sera | `3`, `2` |
-| `RELEASE_REPOS` | Progetti GitHub di cui ricevere le nuove versioni | `["utente/progetto"]` |
+| `AI_FEEDS` | Feed delle notizie sull'AI, mescolati in un'unica sezione. Di default: OpenAI, Google DeepMind, Hugging Face, TechCrunch, The Verge, MIT Technology Review | `("Nome", "https://sito.it/feed")` |
+| `NUM_AI`, `NUM_AI_SERA`, `NUM_AI_PER_FEED` | Notizie AI al mattino, alla sera e al massimo per ogni feed | `6`, `3`, `2` |
+| `RELEASE_REPOS` | Progetti GitHub di cui ricevere le nuove versioni (vuota di default) | `["utente/progetto"]` |
 | `NUM_SETTIMANA` | Notizie nel riepilogo della domenica | `10` |
 | `TRADUCI_TITOLI` | Traduzione dei titoli (richiede `DEEPL_API_KEY`) | `True` |
 | `TENTATIVI` | Quante volte riprovare se una fonte non risponde | `3` |
@@ -140,22 +177,6 @@ Per spostare un invio, per esempio il mattino alle 7:00, modifica i due `cron` (
 - **Prove manuali.** Le esecuzioni lanciate a mano segnano le notizie come già inviate (tranne il riepilogo settimanale), quindi il messaggio successivo potrebbe essere più corto.
 - **Traduzione.** Il piano gratuito di DeepL ha un limite mensile di caratteri: se lo supera, i titoli restano in inglese.
 
-## Esempi
-
-I messaggi che ricevi su Telegram (con dati di esempio).
-
-**Digest del mattino**
-
-<img src="docs/messaggio-mattina.png" alt="Esempio del digest del mattino su Telegram" width="420">
-
-**Riepilogo della settimana**
-
-<img src="docs/riepilogo-settimanale.png" alt="Esempio del riepilogo settimanale su Telegram" width="420">
-
-**Avviso di errore**
-
-<img src="docs/avviso-errore.png" alt="Esempio dell'avviso di errore su Telegram" width="420">
-
 ## Risoluzione dei problemi
 
 | Problema | Possibile causa |
@@ -172,7 +193,7 @@ I messaggi che ricevi su Telegram (con dati di esempio).
 
 - [Hacker News API](https://github.com/HackerNews/API) e [Algolia HN Search](https://hn.algolia.com/api)
 - [Open-Meteo](https://open-meteo.com/) per il meteo
-- Feed RSS e release pubblicati da GitHub e dalle testate scelte
+- Feed RSS di OpenAI, Google DeepMind, Hugging Face, TechCrunch, The Verge, MIT Technology Review e delle altre testate scelte, più le release pubblicate su GitHub
 - [DeepL API](https://www.deepl.com/pro-api) per la traduzione (facoltativa)
 - [Telegram Bot API](https://core.telegram.org/bots/api) per l'invio
 
