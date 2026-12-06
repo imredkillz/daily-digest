@@ -33,8 +33,22 @@ RSS_FEEDS = [
 NUM_RSS = 3          # notizie per ogni feed nel digest del mattino
 NUM_RSS_SERA = 2     # notizie per ogni feed nell'aggiornamento serale
 
+# Notizie sull'intelligenza artificiale: un'unica sezione "AI" che mescola questi feed
+AI_FEEDS = [
+    ("OpenAI", "https://openai.com/news/rss.xml"),
+    ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
+    ("Hugging Face", "https://huggingface.co/blog/feed.xml"),
+    ("TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/"),
+    ("The Verge", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
+    ("MIT Technology Review", "https://www.technologyreview.com/topic/artificial-intelligence/feed"),
+]
+NUM_AI = 6           # notizie AI nel digest del mattino
+NUM_AI_SERA = 3      # notizie AI nell'aggiornamento serale
+NUM_AI_PER_FEED = 2  # quante notizie prendere al massimo da ogni feed
+
 # Progetti GitHub di cui vuoi sapere le nuove versioni, nella forma "utente/repository"
-RELEASE_REPOS = ["VRonGitHub/RustCord"]
+# Esempio: RELEASE_REPOS = ["microsoft/vscode", "rust-lang/rust"]
+RELEASE_REPOS = []
 NUM_RELEASE = 2      # ultime versioni mostrate per ogni progetto
 
 NUM_SETTIMANA = 10   # notizie nel riepilogo settimanale (le più commentate)
@@ -188,7 +202,7 @@ def notizie_settimana():
     return voci
 
 
-def notizie_rss(url, seen, quante, prefisso=""):
+def notizie_rss(url, seen, quante, prefisso="", extra="", en=False):
     root = ET.fromstring(get(url).content)
     trovate = []
     for item in root.iter("item"):  # formato RSS
@@ -204,7 +218,7 @@ def notizie_rss(url, seen, quante, prefisso=""):
     for titolo, link in trovate:
         if not titolo or not link or f"rss:{link}" in seen:
             continue
-        voci.append({"key": f"rss:{link}", "titolo": prefisso + titolo, "url": link})
+        voci.append({"key": f"rss:{link}", "titolo": prefisso + titolo, "url": link, "extra": extra, "en": en})
         if len(voci) == quante:
             break
     return voci
@@ -336,8 +350,20 @@ def main():
                     f"https://github.com/{r}/releases.atom", seen, NUM_RELEASE, prefisso=f"{r.split('/')[-1]}: "
                 ),
             )
+        per_feed = [
+            prova(
+                nome,
+                lambda u=url, n=nome: notizie_rss(
+                    u, seen, NUM_AI_PER_FEED, extra=f"\n   {html.escape(n)}", en=True
+                ),
+            )
+            for nome, url in AI_FEEDS
+        ]
+        ai = [lista[i] for i in range(NUM_AI_PER_FEED) for lista in per_feed if i < len(lista)]
+        ai = ai[: NUM_AI_SERA if sera else NUM_AI]
         sezioni = [
             ("Nuove versioni", versioni),
+            ("AI", ai),
             ("Hacker News", prova("Hacker News", lambda: notizie_hn(seen, NUM_HN_SERA if sera else NUM_HN))),
         ]
         for nome, url in RSS_FEEDS:
