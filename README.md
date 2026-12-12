@@ -196,5 +196,3 @@ Per spostare un invio, per esempio il mattino alle 7:00, modifica i due `cron` (
 - Feed RSS di OpenAI, Google DeepMind, Hugging Face, TechCrunch, The Verge, MIT Technology Review e delle altre testate scelte, più le release pubblicate su GitHub
 - [DeepL API](https://www.deepl.com/pro-api) per la traduzione (facoltativa)
 - [Telegram Bot API](https://core.telegram.org/bots/api) per l'invio
-
-Progetto personale, non affiliato a nessuna delle fonti citate. Distribuito con licenza MIT.
